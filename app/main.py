@@ -74,7 +74,7 @@ def main():
                     #Execute Read tool and add it to messages list
                     result = {
                         "role": "tool",
-                        "tool_call_id": "{tc.id}"
+                        "tool_call_id": "{tc.id}",
                         "content": "{f.read}"
                     }
                     messages.append(result)
