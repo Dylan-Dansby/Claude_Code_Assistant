@@ -59,11 +59,9 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
 
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
 
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    if(chat.choices.message.content):
+        print(chat.choices[0].message.content)
 
     for tc in chat.choices[0].message.tool_calls or []:
         args = json.loads(tc.function.arguments)
