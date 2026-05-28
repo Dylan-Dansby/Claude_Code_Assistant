@@ -3,6 +3,7 @@ import os
 import sys
 import json
 from typing import List
+import subprocess
 
 from openai import OpenAI
 from openai.types.chat import (
@@ -76,6 +77,25 @@ def main():
         }
     }
 
+    #Define the Bash tool
+    Bash: ChatCompletionFunctionToolParam = {
+        "type": "function",
+        "function": {
+            "name": "Bash",
+            "description": "Execute a shell command",
+            "parameters": {
+                "type": "object",
+                "required": ["command"],
+                "properties": {
+                    "command": {
+                    "type": "string",
+                    "description": "The command to execute"
+                    }
+                }
+            }
+        }
+    }
+
     #Define tools list
     tools: List[ChatCompletionToolUnionParam] = [Read, Write]
 
@@ -92,6 +112,25 @@ def main():
         messages.append(response)
         for tc in response.tool_calls:
             args = json.loads(tc.function.arguments)
+            if tc.function.name == "Bash":
+                command = args["command"]
+                res = subprocess.run(command,shell=True,capture_output=True,text=True)
+                output = res.stdout
+                error = res.stderr
+                if error == "":
+                    result = {
+                    "role": "tool",
+                        "tool_call_id": f"{tc.id}",
+                        "content": output 
+                    }
+                if output == "":
+                    result = {
+                        "role": "tool",
+                        "tool_call_id": f"{tc.id}",
+                        "content": error
+                    }
+                messages.append(result)
+
             if tc.function.name == "Write":
                 if os.path.exists(args["file_path"]):
                     with open(args["file_path"], "w") as f:
@@ -143,6 +182,24 @@ def main():
     for tc in chat.choices[0].message.tool_calls or []:
         #3.5. Parse function args as a json string
         args = json.loads(tc.function.arguments)
+        if tc.function.name == "Bash":
+                command = args["command"]
+                res = subprocess.run(command,shell=True,capture_output=True,text=True)
+                output = res.stdout
+                error = res.stderr
+                if error == "":
+                    result = {
+                    "role": "tool",
+                        "tool_call_id": f"{tc.id}",
+                        "content": output 
+                    }
+                if output == "":
+                    result = {
+                        "role": "tool",
+                        "tool_call_id": f"{tc.id}",
+                        "content": error
+                    }
+        
         if tc.function.name == "Write":
                 if os.path.exists(args["file_path"]):
                     with open(args["file_path"], "w") as f:
