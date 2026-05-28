@@ -77,7 +77,7 @@ def main():
     }
 
     #Define tools list
-    tools: List[ChatCompletionToolUnionParam] = [Read]
+    tools: List[ChatCompletionToolUnionParam] = [Read, Write]
 
     #Call the model
     chat = client.chat.completions.create(
