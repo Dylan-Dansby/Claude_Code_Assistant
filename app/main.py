@@ -53,6 +53,29 @@ def main():
         },
     }
 
+    #Define the Write tool
+    Write: ChatCompletionFunctionToolParam = {
+        "type": "function",
+        "function": {
+            "name": "Write",
+            "description": "Write content to a file",
+            "parameters": {
+                "type": "object",
+                "required": ["file_path", "content"],
+                "properties": {
+                    "file_path": {
+                    "type": "string",
+                    "description": "The path of the file to write to"
+                    },
+                    "content": {
+                    "type": "string",
+                    "description": "The content to write to the file"
+                    }
+                }
+            }
+        }
+    }
+
     #Define tools list
     tools: List[ChatCompletionToolUnionParam] = [Read]
 
@@ -69,6 +92,26 @@ def main():
         messages.append(response)
         for tc in response.tool_calls:
             args = json.loads(tc.function.arguments)
+            if tc.function.name == "Write":
+                if os.path.exists(args["file_path"]):
+                    with open(args["file_path"], "w") as f:
+                        write_contents = args["content"]
+                        f.write(write_contents)
+                else:
+                    print("File doesn`t exist. Creating new file at desired location....")
+                    with open(args["file_path"], "w") as f:
+                        write_contents = args["content"]
+                        f.write(write_contents)
+                result = {
+                    "role": "tool",
+                    "tool_call_id": f"{tc.id}",
+                    "content": write_contents
+                }
+                messages.append(result)
+
+
+
+
             if tc.function.name == "Read":
                 with open(args["file_path"]) as f:
                     #Execute Read tool and add it to messages list
@@ -100,6 +143,17 @@ def main():
     for tc in chat.choices[0].message.tool_calls or []:
         #3.5. Parse function args as a json string
         args = json.loads(tc.function.arguments)
+        if tc.function.name == "Write":
+                if os.path.exists(args["file_path"]):
+                    with open(args["file_path"], "w") as f:
+                        write_contents = args["content"]
+                        f.write(write_contents)
+                else:
+                    print("File doesn`t exist. Creating new file at desired location....")
+                    with open(args["file_path"], "w") as f:
+                        write_contents = args["content"]
+                        f.write(write_contents)
+        
         if tc.function.name == "Read":
             with open(args["file_path"]) as f:
                 #4. Execute Read tool
