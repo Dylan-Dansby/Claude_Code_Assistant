@@ -72,10 +72,11 @@ def main():
             if tc.function.name == "Read":
                 with open(args["file_path"]) as f:
                     #Execute Read tool and add it to messages list
+                    file_contents = f.read()
                     result = {
                         "role": "tool",
-                        "tool_call_id": "{tc.id}",
-                        "content": "{f.read}"
+                        "tool_call_id": f"{tc.id}",
+                        "content": file_contents
                     }
                     messages.append(result)
 
