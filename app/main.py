@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import json
+from typing import List
 
 from openai import OpenAI
 
@@ -38,6 +39,14 @@ def main():
                 }
             }
         }]
+    )
+
+    tools: List[ChatCompletionToolUnionParam] = [read_tool]
+
+    chat = client.chat.completions.create(
+        model="anthropic/claude-haiku-4.5",
+        messages=messages,
+        tools=tools,
     )
 
     if not chat.choices or len(chat.choices) == 0:
