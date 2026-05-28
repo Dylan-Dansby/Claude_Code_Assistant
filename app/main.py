@@ -26,10 +26,15 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
+    #0. Define user_message to give to the model
     user_message: ChatCompletionUserMessageParam = {"role": "user", "content": args.p}
 
+    
+    #1. Define Messages list starting with the user message
     messages: List[ChatCompletionMessageParam] = [user_message]
 
+
+    #Define the Read tool
     Read: ChatCompletionFunctionToolParam = {
         "type": "function",
         "function": {
@@ -48,13 +53,40 @@ def main():
         },
     }
 
+    #Define tools list
     tools: List[ChatCompletionToolUnionParam] = [Read]
 
+    #Call the model
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
         messages=messages,
         tools=tools,
     )
+
+    while chat.choices[0].message.tool_calls != None:
+        #Call the model
+        response = chat.choices[0].message
+        messages.append(response)
+        for tc in response.tool_calls:
+            args = json.loads(tc.function.arguments)
+            if tc.function.name == "Read":
+                with open(args["file_path"]) as f:
+                #Execute Read tool and add it to messages list
+                result = {
+                    "role": "tool",
+                    "tool_call_id": tc.id
+                    "content": f.read()
+                }
+                messages.append(result)
+
+        chat = client.chat.completions.create(
+        model="anthropic/claude-haiku-4.5",
+        messages=messages,
+        tools=tools,
+        )
+
+    
+
 
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
@@ -63,10 +95,14 @@ def main():
     if chat.choices[0].message.content:
         print(chat.choices[0].message.content)
 
+    #3. Scan the tool_calls list for the "Read" tool
     for tc in chat.choices[0].message.tool_calls or []:
+        #3.5. Parse function args as a json string
         args = json.loads(tc.function.arguments)
         if tc.function.name == "Read":
             with open(args["file_path"]) as f:
+                #4. Execute Read tool
+                #5. Print Result of Read tool
                 print(f.read())
 
 
