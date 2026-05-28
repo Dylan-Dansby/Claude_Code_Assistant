@@ -71,13 +71,13 @@ def main():
             args = json.loads(tc.function.arguments)
             if tc.function.name == "Read":
                 with open(args["file_path"]) as f:
-                #Execute Read tool and add it to messages list
-                result = {
-                    "role": "tool",
-                    "tool_call_id": tc.id
-                    "content": f.read()
-                }
-                messages.append(result)
+                    #Execute Read tool and add it to messages list
+                    result = {
+                        "role": "tool",
+                        "tool_call_id": tc.id
+                        "content": f.read()
+                    }
+                    messages.append(result)
 
         chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
@@ -85,7 +85,7 @@ def main():
         tools=tools,
         )
 
-    
+
 
 
     if not chat.choices or len(chat.choices) == 0:
