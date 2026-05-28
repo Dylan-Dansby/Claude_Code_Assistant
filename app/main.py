@@ -75,7 +75,7 @@ def main():
                     result = {
                         "role": "tool",
                         "tool_call_id": "{tc.id}"
-                        "content": f.read()
+                        "content": "{f.read}"
                     }
                     messages.append(result)
 
