@@ -60,7 +60,7 @@ def main():
         raise RuntimeError("no choices in response")
 
 
-    if chat.choices.message.content:
+    if chat.choices[0].message.content:
         print(chat.choices[0].message.content)
 
     for tc in chat.choices[0].message.tool_calls or []:
