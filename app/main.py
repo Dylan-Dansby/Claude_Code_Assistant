@@ -20,26 +20,27 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=[{"type": "function",
-            "function": {
-                "name": "Read",
-                "description": "Read and return the contents of a file",
-                "parameters": {
+    user_message: ChatCompletionUserMessageParam = {"role": "user", "content": args.p}
+
+    messages: List[ChatCompletionMessageParam] = [user_message]
+
+    Read: ChatCompletionFunctionToolParam = {
+        "type": "function",
+        "function": {
+            "name": "Read",
+            "description": "Read and return the contents of a file",
+            "parameters": {
                 "type": "object",
                 "properties": {
                     "file_path": {
-                    "type": "string",
-                    "description": "The path to the file to read"
+                        "type": "string",
+                        "description": "The path to the file to read",
                     }
                 },
-                "required": ["file_path"]
-                }
-            }
-        }]
-    )
+                "required": ["file_path"],
+            },
+        },
+    }
 
     tools: List[ChatCompletionToolUnionParam] = [Read]
 
