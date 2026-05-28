@@ -107,7 +107,7 @@ def main():
     )
 
     while chat.choices[0].message.tool_calls != None:
-        #Call the model
+        #Capture model response
         response = chat.choices[0].message
         messages.append(response)
         for tc in response.tool_calls:
@@ -115,20 +115,12 @@ def main():
             if tc.function.name == "Bash":
                 command = args["command"]
                 res = subprocess.run(command,shell=True,capture_output=True,text=True)
-                output = res.stdout
-                error = res.stderr
-                if error == "":
-                    result = {
+                tool_content = res.stdout if res.returncode == 0 else res.stderr
+                result = {
                     "role": "tool",
-                        "tool_call_id": f"{tc.id}",
-                        "content": output 
-                    }
-                if output == "":
-                    result = {
-                        "role": "tool",
-                        "tool_call_id": f"{tc.id}",
-                        "content": error
-                    }
+                    "tool_call_id": f"{tc.id}",
+                    "content": tool_content
+                }
                 messages.append(result)
 
             if tc.function.name == "Write":
@@ -177,45 +169,6 @@ def main():
 
     if chat.choices[0].message.content:
         print(chat.choices[0].message.content)
-
-    #3. Scan the tool_calls list for the "Read" tool
-    for tc in chat.choices[0].message.tool_calls or []:
-        #3.5. Parse function args as a json string
-        args = json.loads(tc.function.arguments)
-        if tc.function.name == "Bash":
-                command = args["command"]
-                res = subprocess.run(command,shell=True,capture_output=True,text=True)
-                output = res.stdout
-                error = res.stderr
-                if error == "":
-                    result = {
-                    "role": "tool",
-                        "tool_call_id": f"{tc.id}",
-                        "content": output 
-                    }
-                if output == "":
-                    result = {
-                        "role": "tool",
-                        "tool_call_id": f"{tc.id}",
-                        "content": error
-                    }
-        
-        if tc.function.name == "Write":
-                if os.path.exists(args["file_path"]):
-                    with open(args["file_path"], "w") as f:
-                        write_contents = args["content"]
-                        f.write(write_contents)
-                else:
-                    print("File doesn`t exist. Creating new file at desired location....")
-                    with open(args["file_path"], "w") as f:
-                        write_contents = args["content"]
-                        f.write(write_contents)
-        
-        if tc.function.name == "Read":
-            with open(args["file_path"]) as f:
-                #4. Execute Read tool
-                #5. Print Result of Read tool
-                print(f.read())
 
 
 if __name__ == "__main__":
